@@ -1,0 +1,68 @@
+# Unreal Engine generated folders
+Binaries/
+Build/
+Builds/
+DerivedDataCache/
+Intermediate/
+Saved/
+Thumbnails/
+
+# Keep custom platform build configs and icons
+!Build/*/PakBlacklist*.txt
+!Build/**/*.ico
+
+# Plugin generated files
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
+Plugins/*/Saved/
+
+# Built map data (rebuilt automatically)
+*_BuiltData.uasset
+
+# Visual Studio & Rider / IDE files
+.vs/
+.vscode/
+.idea/
+.vsconfig
+*.sln
+*.slnx
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.VC.db
+*.VC.opendb
+*.opensdf
+*.sdf
+*.rsuser
+
+# Xcode (macOS)
+*.xcodeproj
+*.xcworkspace
+
+# Compiled object and binary files
+*.slo
+*.lo
+*.o
+*.obj
+*.gch
+*.pch
+*.so
+*.dylib
+*.dll
+*.mod
+*.lai
+*.la
+*.a
+*.lib
+*.exe
+*.out
+*.app
+*.ipa
+*.apk
+
+# OS & Crash files
+Crashes/
+Autosaves/
+.DS_Store
+Thumbs.db
