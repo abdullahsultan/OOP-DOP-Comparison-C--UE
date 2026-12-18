@@ -30,6 +30,7 @@ private:
 
 public:
 	void SetMoveSpeed(const int32 InMoveSpeed);
+	bool DoesNeedTargetUpdate() const;
 	void SetNewRandomTarget(const FVector NewLocation);
 	void MoveTowardsTarget(float DeltaTime);
 

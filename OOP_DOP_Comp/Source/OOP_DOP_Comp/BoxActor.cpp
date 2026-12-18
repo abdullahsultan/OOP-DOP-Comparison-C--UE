@@ -39,12 +39,15 @@ void ABoxActor::SetMoveSpeed(const int32 InMoveSpeed)
 	MoveSpeed = InMoveSpeed;
 }
 
-void ABoxActor::SetNewRandomTarget(const FVector NewLocation)
+bool ABoxActor::DoesNeedTargetUpdate() const
 {
 	float dist = FVector::Dist(GetActorLocation(), TargetLocation);
 	UE_LOG(LogTemp, Warning, TEXT("New Random Target Location: %f"), dist);
-	if(dist > DistanceThreshold)
-		return;
+	return dist > DistanceThreshold;
+}
+
+void ABoxActor::SetNewRandomTarget(const FVector NewLocation)
+{
 	TargetLocation = NewLocation;
 }
 
@@ -52,16 +55,6 @@ void ABoxActor::MoveTowardsTarget(float DeltaTime)
 {
 	FVector CurrentLocation = GetActorLocation();
 	FVector Direction = TargetLocation - CurrentLocation;
-	/*float Distance = Direction.Size();
-    
-	// If close enough to target, pick new target
-	if (Distance < 10.0f)
-	{
-		SetNewRandomTarget(100.0f);
-		return;
-	}*/
-    
-	// Normalize and move
 	Direction.Normalize();
 	FVector NewLocation = CurrentLocation + Direction * MoveSpeed * DeltaTime;
 	SetActorLocation(NewLocation);

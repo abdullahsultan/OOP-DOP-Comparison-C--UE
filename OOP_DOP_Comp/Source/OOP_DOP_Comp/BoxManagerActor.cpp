@@ -27,8 +27,11 @@ void ABoxManagerActor::Tick(float DeltaTime)
 	
 	for(const auto Box : BoxActorsArray)
 	{
-		FVector NewLocation = GetRandomLocationInRadius(10000.0f);
-		Box->SetNewRandomTarget(NewLocation);
+		if (Box->DoesNeedTargetUpdate())
+		{
+			FVector NewLocation = GetRandomLocationInRadius(10000.0f);
+			Box->SetNewRandomTarget(NewLocation);
+		}
 		Box->MoveTowardsTarget(DeltaTime);
 	}
 }
