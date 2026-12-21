@@ -18,6 +18,7 @@ ABoxActor::ABoxActor()
 		BoxStaticMeshComponent->SetStaticMesh(BoxCubeMesh.Object);
 		BoxStaticMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	}
+	BoxStaticMeshComponent->AddToRoot();
 }
 
 // Called when the game starts or when spawned
