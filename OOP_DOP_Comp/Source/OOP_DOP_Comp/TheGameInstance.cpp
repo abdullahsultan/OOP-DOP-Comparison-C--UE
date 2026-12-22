@@ -3,7 +3,7 @@
 
 #include "TheGameInstance.h"
 
-#include "BoxManagerActor.h"
+#include "OOP/BoxManagerActorOOP.h"
 
 void UTheGameInstance::Init()
 {
@@ -13,10 +13,10 @@ void UTheGameInstance::Init()
 
 void UTheGameInstance::SpawnManagerActor()
 {
-	ManagerActor = GetWorld()->SpawnActor<ABoxManagerActor>(ABoxManagerActor::StaticClass());
+	ManagerActor = GetWorld()->SpawnActor<ABoxManagerActorOOP>(ABoxManagerActorOOP::StaticClass());
 }
 
-void UTheGameInstance::SpawnBoxes(const int32 NumberOfBoxes,const int32 MovementSpeed) const
+void UTheGameInstance::SpawnBoxes(const int32 NumberOfBoxes,const float MovementSpeed, const float RotationSpeed, const float ScaleSpeed) const
 {
-	ManagerActor->SpawnBoxes(NumberOfBoxes, MovementSpeed);
+	ManagerActor->SpawnBoxes(NumberOfBoxes, MovementSpeed, RotationSpeed, ScaleSpeed);
 }

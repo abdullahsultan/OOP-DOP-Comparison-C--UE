@@ -4,16 +4,16 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "BoxActor.generated.h"
+#include "BoxManagerActorOOP.generated.h"
 
 UCLASS()
-class OOP_DOP_COMP_API ABoxActor : public AActor
+class OOP_DOP_COMP_API ABoxManagerActorOOP : public AActor
 {
 	GENERATED_BODY()
 	
 public:	
 	// Sets default values for this actor's properties
-	ABoxActor();
+	ABoxManagerActorOOP();
 
 protected:
 	// Called when the game starts or when spawned
@@ -24,16 +24,15 @@ public:
 	virtual void Tick(float DeltaTime) override;
 	
 private:
-	int32 MoveSpeed{500};
-	FVector TargetLocation{};
-	float DistanceThreshold{10};
-
+	UPROPERTY()
+	TArray<class ABoxActorOOP*> BoxActorsArray;
+	
+	FVector GetRandomLocationInRadius(const float Radius);
+	FRotator GenerateRandomRotation();
+	FVector GetRandomScale();
+	
 public:
-	void SetMoveSpeed(const int32 InMoveSpeed);
-	bool DoesNeedTargetUpdate() const;
-	void SetNewRandomTarget(const FVector NewLocation);
-	void MoveTowardsTarget(float DeltaTime);
+	
+	void SpawnBoxes(const int32 NumberOfBoxes,const float MovementSpeed, const float RotationSpeed, const float ScaleSpeed);
 
-	UPROPERTY(EditAnywhere)
-	UStaticMeshComponent* BoxStaticMeshComponent;
 };

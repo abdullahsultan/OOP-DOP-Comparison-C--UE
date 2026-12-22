@@ -16,12 +16,12 @@ class OOP_DOP_COMP_API UTheGameInstance : public UGameInstance
 	GENERATED_BODY()
 private:
 	UPROPERTY()
-	class ABoxManagerActor* ManagerActor;
+	class ABoxManagerActorOOP* ManagerActor;
 	
 	void SpawnManagerActor();
 public:
 	virtual void Init() override;
 	
 	UFUNCTION(BlueprintCallable)
-	void SpawnBoxes(const int32 NumberOfBoxes,const int32 MovementSpeed) const; 
+	void SpawnBoxes(const int32 NumberOfBoxes,const float MovementSpeed, const float RotationSpeed, const float ScaleSpeed) const; 
 };
