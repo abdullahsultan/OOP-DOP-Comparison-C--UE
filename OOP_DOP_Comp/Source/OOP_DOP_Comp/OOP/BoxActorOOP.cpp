@@ -2,6 +2,7 @@
 
 
 #include "BoxActorOOP.h"
+#include "Kismet/KismetMathLibrary.h"
 
 // Sets default values
 ABoxActorOOP::ABoxActorOOP()
@@ -34,23 +35,20 @@ void ABoxActorOOP::Tick(float DeltaTime)
 
 	if (DoesNeedLocationTargetUpdate())
 	{
-		FVector NewLocation = GetRandomLocationInRadius(10000.0f);
-		SetNewLocationTarget(NewLocation);
+		TargetLocation = GetRandomLocationInRadius(10000.0f);
 	}
 	if (DoesNeedRotationTargetUpdate())
 	{
-		FRotator NewRotation = GenerateRandomRotation();
-		SetNewRotationTarget(NewRotation);
+		TargetRotation = GenerateRandomRotation();
 	}
 	if (DoesNeedScaleTargetUpdate())
 	{
-		FVector NewScale = GetRandomScale();
-		SetNewScaleTarget(NewScale);
+		TargetScale = GetRandomScale();
 	}
+
 	MoveTowardsTarget(DeltaTime);
 	RotateTowardsTarget(DeltaTime);
 	ScaleTowardsTarget(DeltaTime);
-
 }
 
 FVector ABoxActorOOP::GetRandomLocationInRadius(const float Radius)
@@ -107,21 +105,6 @@ bool ABoxActorOOP::DoesNeedScaleTargetUpdate() const
 {
 	float dist = FVector::Dist(GetActorScale(), TargetScale);
 	return dist < ScaleThreshold;
-}
-
-void ABoxActorOOP::SetNewLocationTarget(const FVector NewLocation)
-{
-	TargetLocation = NewLocation;
-}
-
-void ABoxActorOOP::SetNewRotationTarget(const FRotator NewRotation)
-{
-	TargetRotation = NewRotation;
-}
-
-void ABoxActorOOP::SetNewScaleTarget(const FVector NewScale)
-{
-	TargetScale = NewScale;
 }
 
 void ABoxActorOOP::MoveTowardsTarget(float DeltaTime)

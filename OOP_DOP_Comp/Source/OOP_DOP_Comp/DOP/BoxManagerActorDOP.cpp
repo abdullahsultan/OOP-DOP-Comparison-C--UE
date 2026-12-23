@@ -56,9 +56,8 @@ void ABoxManagerActorDOP::Tick(float DeltaTime)
 			TargetScales[i] = GetRandomScale();
 		}
 		ScaleTowardsTarget(i, DeltaTime);
-		BoxISM->MarkRenderStateDirty();
 	}
-
+		BoxISM->MarkRenderStateDirty();
 }
 
 FVector ABoxManagerActorDOP::GetRandomLocationInRadius(const float Radius)

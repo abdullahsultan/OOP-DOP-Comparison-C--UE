@@ -49,10 +49,6 @@ public:
 	bool DoesNeedRotationTargetUpdate() const;
 	bool DoesNeedScaleTargetUpdate() const;
 
-	void SetNewLocationTarget(const FVector NewLocation);
-	void SetNewRotationTarget(const FRotator NewRotation);
-	void SetNewScaleTarget(const FVector NewScale);
-
 	void MoveTowardsTarget(float DeltaTime);
 	void RotateTowardsTarget(float DeltaTime);
 	void ScaleTowardsTarget(float DeltaTime);
