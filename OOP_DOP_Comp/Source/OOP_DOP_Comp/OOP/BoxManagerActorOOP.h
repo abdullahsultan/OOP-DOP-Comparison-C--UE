@@ -23,17 +23,9 @@ protected:
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
-	
-private:
-	UPROPERTY()
-	TArray<class ABoxActorOOP*> BoxActorsArray;
-	
-	FVector GetRandomLocationInRadius(const float Radius);
-	FRotator GenerateRandomRotation();
-	FVector GetRandomScale();
-	
+		
 public:
-	
+	UFUNCTION(BlueprintCallable)
 	void SpawnBoxes(const int32 NumberOfBoxes,const float MovementSpeed, const float RotationSpeed, const float ScaleSpeed);
 
 };

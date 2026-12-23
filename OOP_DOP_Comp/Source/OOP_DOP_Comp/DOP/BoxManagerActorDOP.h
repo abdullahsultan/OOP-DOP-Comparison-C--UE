@@ -57,7 +57,6 @@ private:
 	void ScaleTowardsTarget(int32 Index, float DeltaTime);
 	
 public:
-	UFUNCTION(BlueprintCallable)
 	void SpawnBoxes(const int32 NumberOfBoxes,const float InMovementSpeed, const float InRotationSpeed, const float InScaleSpeed);
 
 };

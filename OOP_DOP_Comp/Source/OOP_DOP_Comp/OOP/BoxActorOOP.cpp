@@ -7,7 +7,7 @@
 ABoxActorOOP::ABoxActorOOP()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = false;
+	PrimaryActorTick.bCanEverTick = true;
 
 	BoxStaticMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BoxMeshComponent"));
 	
@@ -32,6 +32,48 @@ void ABoxActorOOP::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	if (DoesNeedLocationTargetUpdate())
+	{
+		FVector NewLocation = GetRandomLocationInRadius(10000.0f);
+		SetNewLocationTarget(NewLocation);
+	}
+	if (DoesNeedRotationTargetUpdate())
+	{
+		FRotator NewRotation = GenerateRandomRotation();
+		SetNewRotationTarget(NewRotation);
+	}
+	if (DoesNeedScaleTargetUpdate())
+	{
+		FVector NewScale = GetRandomScale();
+		SetNewScaleTarget(NewScale);
+	}
+	MoveTowardsTarget(DeltaTime);
+	RotateTowardsTarget(DeltaTime);
+	ScaleTowardsTarget(DeltaTime);
+
+}
+
+FVector ABoxActorOOP::GetRandomLocationInRadius(const float Radius)
+{
+	return FMath::VRand() * (Radius * FMath::Pow(FMath::FRand(), 1.0f / 3.0f));
+}
+
+FRotator ABoxActorOOP::GenerateRandomRotation()
+{
+	return FRotator(
+		FMath::FRandRange(-180.0f, 180.0f), // Pitch
+		FMath::FRandRange(-180.0f, 180.0f), // Yaw
+		FMath::FRandRange(-180.0f, 180.0f)  // Roll
+	);
+}
+
+FVector ABoxActorOOP::GetRandomScale()
+{
+	return FVector(
+		FMath::FRandRange(0.5f, 2.0f), // X
+		FMath::FRandRange(0.5f, 2.0f), // Y
+		FMath::FRandRange(0.5f, 2.0f)  // Z
+	);
 }
 
 void ABoxActorOOP::SetMoveSpeed(const float InMoveSpeed)
@@ -52,21 +94,18 @@ void ABoxActorOOP::SetScaleSpeed(const float InScaleSpeed)
 bool ABoxActorOOP::DoesNeedLocationTargetUpdate() const
 {
 	float dist = FVector::Dist(GetActorLocation(), TargetLocation);
-	UE_LOG(LogTemp, Warning, TEXT("Distance from target: %f, Actor Location: %s, Target Location: %s"), dist, *GetActorLocation().ToString(), *TargetLocation.ToString());
 	return dist < DistanceThreshold;
 }
 
 bool ABoxActorOOP::DoesNeedRotationTargetUpdate() const
 {
 	float dist = GetActorRotation().GetManhattanDistance(TargetRotation);
-	UE_LOG(LogTemp, Warning, TEXT("Distance from target rotation: %f, Actor Rotation: %s, Target Rotation: %s"), dist, *GetActorRotation().ToString(), *TargetRotation.ToString());
 	return dist < RotationThreshold;
 }
 
 bool ABoxActorOOP::DoesNeedScaleTargetUpdate() const
 {
 	float dist = FVector::Dist(GetActorScale(), TargetScale);
-	UE_LOG(LogTemp, Warning, TEXT("Distance from target scale: %f, Actor Scale: %s, Target Scale: %s"), dist, *GetActorScale().ToString(), *TargetScale.ToString());
 	return dist < ScaleThreshold;
 }
 

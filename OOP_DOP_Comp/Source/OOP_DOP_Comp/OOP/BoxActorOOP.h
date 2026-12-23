@@ -36,6 +36,10 @@ private:
 	float RotationThreshold{10};
 	float ScaleThreshold{0.2};
 
+	FVector GetRandomLocationInRadius(const float Radius);
+	FRotator GenerateRandomRotation();
+	FVector GetRandomScale();
+
 public:
 	void SetMoveSpeed(const float InMoveSpeed);
 	void SetRotationSpeed(const float InRotationSpeed);

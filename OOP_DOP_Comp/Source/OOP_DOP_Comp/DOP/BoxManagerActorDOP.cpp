@@ -56,6 +56,7 @@ void ABoxManagerActorDOP::Tick(float DeltaTime)
 			TargetScales[i] = GetRandomScale();
 		}
 		ScaleTowardsTarget(i, DeltaTime);
+		BoxISM->MarkRenderStateDirty();
 	}
 
 }
@@ -86,40 +87,37 @@ FVector ABoxManagerActorDOP::GetRandomScale()
 bool ABoxManagerActorDOP::DoesNeedLocationTargetUpdate(int32 Index) const
 {
 	float dist = FVector::Dist(CurrentLocations[Index], TargetLocations[Index]);
-	UE_LOG(LogTemp, Warning, TEXT("Distance from target: %f, Actor Location: %s, Target Location: %s"), dist, *CurrentLocations[Index].ToString(), *TargetLocations[Index].ToString());
 	return dist < DistanceThreshold;
 }
 
 bool ABoxManagerActorDOP::DoesNeedRotationTargetUpdate(int32 Index) const
 {
 	float dist = CurrentRotations[Index].GetManhattanDistance(TargetRotations[Index]);
-	UE_LOG(LogTemp, Warning, TEXT("Distance from target rotation: %f, Actor Rotation: %s, Target Rotation: %s"), dist, *CurrentRotations[Index].ToString(), *TargetRotations[Index].ToString());
 	return dist < RotationThreshold;
 }
 
 bool ABoxManagerActorDOP::DoesNeedScaleTargetUpdate(int32 Index) const
 {
 	float dist = FVector::Dist(CurrentScales[Index], TargetScales[Index]);
-	UE_LOG(LogTemp, Warning, TEXT("Distance from target scale: %f, Actor Scale: %s, Target Scale: %s"), dist, *CurrentScales[Index].ToString(), *TargetScales[Index].ToString());
 	return dist < ScaleThreshold;
 }
 
 void ABoxManagerActorDOP::MoveTowardsTarget(int32 Index, float DeltaTime)
 {
 	CurrentLocations[Index] = FMath::VInterpTo(CurrentLocations[Index],	TargetLocations[Index],	DeltaTime,	MoveSpeed);
-	BoxISM->UpdateInstanceTransform(Index, FTransform(CurrentRotations[Index], CurrentLocations[Index], CurrentScales[Index]), true, false, true);
+	BoxISM->UpdateInstanceTransform(Index, FTransform(CurrentRotations[Index], CurrentLocations[Index], CurrentScales[Index]), false, false, false);
 }
 
 void ABoxManagerActorDOP::RotateTowardsTarget(int32 Index, float DeltaTime)
 {
 	CurrentRotations[Index] = FMath::RInterpConstantTo(CurrentRotations[Index],	TargetRotations[Index],	DeltaTime, RotationSpeed);
-	BoxISM->UpdateInstanceTransform(Index, FTransform(CurrentRotations[Index], CurrentLocations[Index], CurrentScales[Index]), true, false, true);
+	BoxISM->UpdateInstanceTransform(Index, FTransform(CurrentRotations[Index], CurrentLocations[Index], CurrentScales[Index]), false, false, false);
 }
 
 void ABoxManagerActorDOP::ScaleTowardsTarget(int32 Index, float DeltaTime)
 {
 	CurrentScales[Index] = FMath::VInterpConstantTo(CurrentScales[Index], TargetScales[Index], DeltaTime, ScaleSpeed);
-	BoxISM->UpdateInstanceTransform(Index, FTransform(CurrentRotations[Index], CurrentLocations[Index], CurrentScales[Index]), true, false, true);
+	BoxISM->UpdateInstanceTransform(Index, FTransform(CurrentRotations[Index], CurrentLocations[Index], CurrentScales[Index]), false, false, false);
 }
 
 void ABoxManagerActorDOP::SpawnBoxes(const int32 NumberOfBoxes, const float InMovementSpeed, const float InRotationSpeed, const float InScaleSpeed)
