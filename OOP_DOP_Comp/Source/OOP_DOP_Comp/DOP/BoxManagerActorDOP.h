@@ -38,23 +38,23 @@ private:
 	float ScaleSpeed{ 0.1f };
 	
 	float DistanceThreshold{10};
-	float RotationThreshold{10};
+	float RotationThreshold{4};
 	float ScaleThreshold{0.2};
 	
 	FVector GetRandomLocationInRadius(const float Radius);
 	FRotator GenerateRandomRotation();
 	FVector GetRandomScale();
 	
-	UPROPERTY()
+	UPROPERTY(EditAnywhere)
 	UInstancedStaticMeshComponent* BoxISM;
 
-	bool DoesNeedLocationTargetUpdate(FVector& InCurrentLocation, FVector& InTargetLocation) const;
-	bool DoesNeedRotationTargetUpdate(FRotator& InCurrentRotation, FRotator& InTargetRotation) const;
-	bool DoesNeedScaleTargetUpdate(FVector& InCurrentTargetScale, FVector& InTargetScale) const;
+	bool DoesNeedLocationTargetUpdate(int32 Index) const;
+	bool DoesNeedRotationTargetUpdate(int32 Index) const;
+	bool DoesNeedScaleTargetUpdate(int32 Index) const;
 	
-	void MoveTowardsTarget(int32 Index, float DeltaTime, FVector& InCurrentLocation, FVector& InTargetLocation);
-	void RotateTowardsTarget(int32 Index, float DeltaTime, FRotator& InCurrentRotation, FRotator& InTargetRotation);
-	void ScaleTowardsTarget(int32 Index, float DeltaTime, FVector& InCurrentTargetScale, FVector& InTargetScale);
+	void MoveTowardsTarget(int32 Index, float DeltaTime);
+	void RotateTowardsTarget(int32 Index, float DeltaTime);
+	void ScaleTowardsTarget(int32 Index, float DeltaTime);
 	
 public:
 	UFUNCTION(BlueprintCallable)

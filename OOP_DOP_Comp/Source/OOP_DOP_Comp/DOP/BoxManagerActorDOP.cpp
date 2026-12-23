@@ -41,24 +41,21 @@ void ABoxManagerActorDOP::Tick(float DeltaTime)
 	
 	for (int i = 0; i < BoxISM->GetNumInstances(); i++)
 	{
-		if (DoesNeedLocationTargetUpdate(CurrentLocations[i], TargetLocations[i]))
+		if (DoesNeedLocationTargetUpdate(i))
 		{
-			FVector NewLocation = GetRandomLocationInRadius(10000.0f);
-			MoveTowardsTarget(i, DeltaTime, NewLocation, TargetLocations[i]);
-			CurrentLocations[i] = NewLocation;
+			TargetLocations[i] = GetRandomLocationInRadius(10000.0f);
 		}
-		if (DoesNeedRotationTargetUpdate(CurrentRotations[i], TargetRotations[i]))
+		MoveTowardsTarget(i, DeltaTime);
+		if (DoesNeedRotationTargetUpdate(i))
 		{
-			FRotator NewRotation = GenerateRandomRotation();
-			RotateTowardsTarget(i, DeltaTime, NewRotation, TargetRotations[i]);
-			CurrentRotations[i] = NewRotation;
+			TargetRotations[i] = GenerateRandomRotation();
 		}
-		if (DoesNeedScaleTargetUpdate(CurrentScales[i], TargetScales[i]))
+		RotateTowardsTarget(i, DeltaTime);
+		if (DoesNeedScaleTargetUpdate(i))
 		{
-			FVector NewScale = GetRandomScale();
-			ScaleTowardsTarget(i, DeltaTime, NewScale, TargetScales[i]);
-			CurrentScales[i] = NewScale;
+			TargetScales[i] = GetRandomScale();
 		}
+		ScaleTowardsTarget(i, DeltaTime);
 	}
 
 }
@@ -86,56 +83,47 @@ FVector ABoxManagerActorDOP::GetRandomScale()
 	);
 }
 
-bool ABoxManagerActorDOP::DoesNeedLocationTargetUpdate(FVector& InCurrentLocation, FVector& InTargetLocation) const
+bool ABoxManagerActorDOP::DoesNeedLocationTargetUpdate(int32 Index) const
 {
-	float dist = FVector::Dist(InCurrentLocation, InTargetLocation);
-	UE_LOG(LogTemp, Warning, TEXT("Distance from target: %f, Actor Location: %s, Target Location: %s"), dist, *InCurrentLocation.ToString(), *InTargetLocation.ToString());
+	float dist = FVector::Dist(CurrentLocations[Index], TargetLocations[Index]);
+	UE_LOG(LogTemp, Warning, TEXT("Distance from target: %f, Actor Location: %s, Target Location: %s"), dist, *CurrentLocations[Index].ToString(), *TargetLocations[Index].ToString());
 	return dist < DistanceThreshold;
 }
 
-bool ABoxManagerActorDOP::DoesNeedRotationTargetUpdate(FRotator& InCurrentRotation, FRotator& InTargetRotation) const
+bool ABoxManagerActorDOP::DoesNeedRotationTargetUpdate(int32 Index) const
 {
-	float dist = InCurrentRotation.GetManhattanDistance(InTargetRotation);
-	UE_LOG(LogTemp, Warning, TEXT("Distance from target rotation: %f, Actor Rotation: %s, Target Rotation: %s"), dist, *InCurrentRotation.ToString(), *InTargetRotation.ToString());
+	float dist = CurrentRotations[Index].GetManhattanDistance(TargetRotations[Index]);
+	UE_LOG(LogTemp, Warning, TEXT("Distance from target rotation: %f, Actor Rotation: %s, Target Rotation: %s"), dist, *CurrentRotations[Index].ToString(), *TargetRotations[Index].ToString());
 	return dist < RotationThreshold;
 }
 
-bool ABoxManagerActorDOP::DoesNeedScaleTargetUpdate(FVector& InCurrentTargetScale, FVector& InTargetScale) const
+bool ABoxManagerActorDOP::DoesNeedScaleTargetUpdate(int32 Index) const
 {
-	float dist = FVector::Dist(InCurrentTargetScale, InTargetScale);
-	UE_LOG(LogTemp, Warning, TEXT("Distance from target scale: %f, Actor Scale: %s, Target Scale: %s"), dist, *InCurrentTargetScale.ToString(), *InTargetScale.ToString());
+	float dist = FVector::Dist(CurrentScales[Index], TargetScales[Index]);
+	UE_LOG(LogTemp, Warning, TEXT("Distance from target scale: %f, Actor Scale: %s, Target Scale: %s"), dist, *CurrentScales[Index].ToString(), *TargetScales[Index].ToString());
 	return dist < ScaleThreshold;
 }
 
-void ABoxManagerActorDOP::MoveTowardsTarget(int32 Index, float DeltaTime, FVector& InCurrentLocation, FVector& InTargetLocation)
+void ABoxManagerActorDOP::MoveTowardsTarget(int32 Index, float DeltaTime)
 {
-	FVector NewLocation = FMath::VInterpTo(InCurrentLocation, InTargetLocation, DeltaTime, MoveSpeed);//CurrentLocation + Direction * MoveSpeed * DeltaTime;
-	BoxISM->SetRelativeLocation(NewLocation);
+	CurrentLocations[Index] = FMath::VInterpTo(CurrentLocations[Index],	TargetLocations[Index],	DeltaTime,	MoveSpeed);
+	BoxISM->UpdateInstanceTransform(Index, FTransform(CurrentRotations[Index], CurrentLocations[Index], CurrentScales[Index]), true, false, true);
 }
 
-void ABoxManagerActorDOP::RotateTowardsTarget(int32 Index, float DeltaTime, FRotator& InCurrentRotation, FRotator& InTargetRotation)
+void ABoxManagerActorDOP::RotateTowardsTarget(int32 Index, float DeltaTime)
 {
-	FRotator NewRotation = FMath::RInterpConstantTo(InCurrentRotation, InTargetRotation, DeltaTime, RotationSpeed);//CurrentLocation + Direction * MoveSpeed * DeltaTime;
-	BoxISM->SetRelativeRotation(NewRotation);
+	CurrentRotations[Index] = FMath::RInterpConstantTo(CurrentRotations[Index],	TargetRotations[Index],	DeltaTime, RotationSpeed);
+	BoxISM->UpdateInstanceTransform(Index, FTransform(CurrentRotations[Index], CurrentLocations[Index], CurrentScales[Index]), true, false, true);
 }
 
-void ABoxManagerActorDOP::ScaleTowardsTarget(int32 Index, float DeltaTime, FVector& InCurrentTargetScale, FVector& InTargetScale)
+void ABoxManagerActorDOP::ScaleTowardsTarget(int32 Index, float DeltaTime)
 {
-	FVector NewScale = FMath::VInterpConstantTo(InCurrentTargetScale, InTargetScale, DeltaTime, ScaleSpeed);
-	BoxISM->SetRelativeScale3D(NewScale);
-	SetActorScale3D(NewScale);
+	CurrentScales[Index] = FMath::VInterpConstantTo(CurrentScales[Index], TargetScales[Index], DeltaTime, ScaleSpeed);
+	BoxISM->UpdateInstanceTransform(Index, FTransform(CurrentRotations[Index], CurrentLocations[Index], CurrentScales[Index]), true, false, true);
 }
 
-void ABoxManagerActorDOP::SpawnBoxes(const int32 NumberOfBoxes, const float InMovementSpeed, const float InRotationSpeed,
-                                     const float InScaleSpeed)
+void ABoxManagerActorDOP::SpawnBoxes(const int32 NumberOfBoxes, const float InMovementSpeed, const float InRotationSpeed, const float InScaleSpeed)
 {
-	TargetLocations.Reserve(NumberOfBoxes);
-	TargetRotations.Reserve(NumberOfBoxes);
-	TargetScales.Reserve(NumberOfBoxes);
-	
-	CurrentLocations.Reserve(NumberOfBoxes);
-	CurrentRotations.Reserve(NumberOfBoxes);
-	CurrentScales.Reserve(NumberOfBoxes);
 	
 	MoveSpeed = InMovementSpeed;
 	RotationSpeed = InRotationSpeed;
@@ -143,16 +131,16 @@ void ABoxManagerActorDOP::SpawnBoxes(const int32 NumberOfBoxes, const float InMo
 	
 	for (int32 i = 0; i < NumberOfBoxes; i++)
 	{
-		BoxISM->AddInstance(FTransform());
+		BoxISM->AddInstance(FTransform(FRotator(0, 0, 0), FVector(0,0,0), FVector(1,1,1)));
 		
-		TargetLocations.Add(FVector());
+		TargetLocations.Add(FVector(0,0,0));
 		CurrentLocations.Add(FVector());
 		
-		TargetRotations.Add(FRotator());
-		CurrentScales.Add(FVector());
+		TargetRotations.Add(FRotator(0,0,0));
+		CurrentRotations.Add(FRotator(0,0,0));
 		
-		TargetScales.Add(FVector());
-		CurrentRotations.Add(FRotator());
+		TargetScales.Add(FVector(1,1,1));
+		CurrentScales.Add(FVector(1,1,1));
 	}
 
 }
