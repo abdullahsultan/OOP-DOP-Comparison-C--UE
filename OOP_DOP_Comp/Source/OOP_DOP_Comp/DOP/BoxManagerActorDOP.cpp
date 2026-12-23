@@ -57,7 +57,6 @@ void ABoxManagerActorDOP::Tick(float DeltaTime)
 		}
 		ScaleTowardsTarget(i, DeltaTime);
 	}
-		BoxISM->MarkRenderStateDirty();
 }
 
 FVector ABoxManagerActorDOP::GetRandomLocationInRadius(const float Radius)
@@ -125,6 +124,14 @@ void ABoxManagerActorDOP::SpawnBoxes(const int32 NumberOfBoxes, const float InMo
 	MoveSpeed = InMovementSpeed;
 	RotationSpeed = InRotationSpeed;
 	ScaleSpeed = InScaleSpeed;
+
+	CurrentLocations.Reserve(NumberOfBoxes);
+	CurrentRotations.Reserve(NumberOfBoxes);
+	CurrentScales.Reserve(NumberOfBoxes);
+
+	TargetLocations.Reserve(NumberOfBoxes);
+	TargetRotations.Reserve(NumberOfBoxes);
+	TargetScales.Reserve(NumberOfBoxes);
 	
 	for (int32 i = 0; i < NumberOfBoxes; i++)
 	{
