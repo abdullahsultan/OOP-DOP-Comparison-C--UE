@@ -20,6 +20,12 @@ void ABoxManagerActorOOP::BeginPlay()
 	
 }
 
+void ABoxManagerActorOOP::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	BoxActorsArray.Empty();
+	Super::EndPlay(EndPlayReason);
+}
+
 // Called every frame
 void ABoxManagerActorOOP::Tick(float DeltaTime)
 {
