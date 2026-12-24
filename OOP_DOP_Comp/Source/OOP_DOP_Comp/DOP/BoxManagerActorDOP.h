@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "BoxActorDOP.h"
 #include "GameFramework/Actor.h"
 #include "BoxManagerActorDOP.generated.h"
 
@@ -33,6 +34,8 @@ private:
 	TArray<FRotator> CurrentRotations{};
 	TArray<FVector> CurrentScales{};
 	
+	TArray<ABoxActorDOP*> BoxesDOP;
+	
 	float MoveSpeed{1.0f};
 	float RotationSpeed{ 0.2f };
 	float ScaleSpeed{ 0.1f };
@@ -44,9 +47,6 @@ private:
 	FVector GetRandomLocationInRadius(const float Radius);
 	FRotator GenerateRandomRotation();
 	FVector GetRandomScale();
-	
-	UPROPERTY(EditAnywhere)
-	UInstancedStaticMeshComponent* BoxISM;
 
 	bool DoesNeedLocationTargetUpdate(int32 Index) const;
 	bool DoesNeedRotationTargetUpdate(int32 Index) const;
