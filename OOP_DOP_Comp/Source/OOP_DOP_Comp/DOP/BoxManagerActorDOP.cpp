@@ -10,16 +10,6 @@ ABoxManagerActorDOP::ABoxManagerActorDOP()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
-	
-	BoxISM = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("BoxISM"));
-	
-	const ConstructorHelpers::FObjectFinder<UStaticMesh> BoxCubeMesh (TEXT("/Engine/BasicShapes/Cube"));
-	if (BoxCubeMesh.Succeeded())
-	{
-		BoxCubeMesh.Object->SetCustomizedCollision(false);
-		BoxISM->SetStaticMesh(BoxCubeMesh.Object);
-		BoxISM->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	}
 }
 
 // Called when the game starts or when spawned
@@ -30,7 +20,7 @@ void ABoxManagerActorDOP::BeginPlay()
 
 void ABoxManagerActorDOP::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	BoxISM->DestroyComponent();
+	BoxesDOP.Empty();
 	Super::EndPlay(EndPlayReason);
 }
 
@@ -39,22 +29,22 @@ void ABoxManagerActorDOP::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 	
-	for (int i = 0; i < BoxISM->GetNumInstances(); i++)
+	for (int i = 0; i < BoxesDOP.Num(); i++)
 	{
 		if (DoesNeedLocationTargetUpdate(i))
 		{
 			TargetLocations[i] = GetRandomLocationInRadius(10000.0f);
 		}
-		MoveTowardsTarget(i, DeltaTime);
 		if (DoesNeedRotationTargetUpdate(i))
 		{
 			TargetRotations[i] = GenerateRandomRotation();
 		}
-		RotateTowardsTarget(i, DeltaTime);
 		if (DoesNeedScaleTargetUpdate(i))
 		{
 			TargetScales[i] = GetRandomScale();
 		}
+		MoveTowardsTarget(i, DeltaTime);
+		RotateTowardsTarget(i, DeltaTime);
 		ScaleTowardsTarget(i, DeltaTime);
 	}
 }
@@ -103,19 +93,19 @@ bool ABoxManagerActorDOP::DoesNeedScaleTargetUpdate(int32 Index) const
 void ABoxManagerActorDOP::MoveTowardsTarget(int32 Index, float DeltaTime)
 {
 	CurrentLocations[Index] = FMath::VInterpTo(CurrentLocations[Index],	TargetLocations[Index],	DeltaTime,	MoveSpeed);
-	BoxISM->UpdateInstanceTransform(Index, FTransform(CurrentRotations[Index], CurrentLocations[Index], CurrentScales[Index]), false, false, false);
+	BoxesDOP[Index]->SetActorLocation(CurrentLocations[Index]);
 }
 
 void ABoxManagerActorDOP::RotateTowardsTarget(int32 Index, float DeltaTime)
 {
 	CurrentRotations[Index] = FMath::RInterpConstantTo(CurrentRotations[Index],	TargetRotations[Index],	DeltaTime, RotationSpeed);
-	BoxISM->UpdateInstanceTransform(Index, FTransform(CurrentRotations[Index], CurrentLocations[Index], CurrentScales[Index]), false, false, false);
+	BoxesDOP[Index]->SetActorRotation(CurrentRotations[Index]);
 }
 
 void ABoxManagerActorDOP::ScaleTowardsTarget(int32 Index, float DeltaTime)
 {
 	CurrentScales[Index] = FMath::VInterpConstantTo(CurrentScales[Index], TargetScales[Index], DeltaTime, ScaleSpeed);
-	BoxISM->UpdateInstanceTransform(Index, FTransform(CurrentRotations[Index], CurrentLocations[Index], CurrentScales[Index]), false, false, false);
+	BoxesDOP[Index]->SetActorScale3D(CurrentScales[Index]);
 }
 
 void ABoxManagerActorDOP::SpawnBoxes(const int32 NumberOfBoxes, const float InMovementSpeed, const float InRotationSpeed, const float InScaleSpeed)
@@ -133,10 +123,13 @@ void ABoxManagerActorDOP::SpawnBoxes(const int32 NumberOfBoxes, const float InMo
 	TargetRotations.Reserve(NumberOfBoxes);
 	TargetScales.Reserve(NumberOfBoxes);
 	
+	BoxesDOP.Reserve(NumberOfBoxes);
+	
 	for (int32 i = 0; i < NumberOfBoxes; i++)
 	{
-		BoxISM->AddInstance(FTransform(FRotator(0, 0, 0), FVector(0,0,0), FVector(1,1,1)));
 		
+		 BoxesDOP.Add(GetWorld()->SpawnActor<ABoxActorDOP>(ABoxActorDOP::StaticClass()));
+				
 		TargetLocations.Add(FVector(0,0,0));
 		CurrentLocations.Add(FVector());
 		

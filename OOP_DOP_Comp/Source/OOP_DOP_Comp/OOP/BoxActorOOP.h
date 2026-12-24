@@ -52,7 +52,4 @@ public:
 	void MoveTowardsTarget(float DeltaTime);
 	void RotateTowardsTarget(float DeltaTime);
 	void ScaleTowardsTarget(float DeltaTime);
-
-	UPROPERTY(EditAnywhere)
-	UStaticMeshComponent* BoxStaticMeshComponent;
 };

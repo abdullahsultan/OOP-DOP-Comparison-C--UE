@@ -9,16 +9,6 @@ ABoxActorOOP::ABoxActorOOP()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
-
-	BoxStaticMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BoxMeshComponent"));
-	
-	const ConstructorHelpers::FObjectFinder<UStaticMesh> BoxCubeMesh (TEXT("/Engine/BasicShapes/Cube"));
-	if (BoxCubeMesh.Succeeded())
-	{
-		BoxCubeMesh.Object->SetCustomizedCollision(false);
-		BoxStaticMeshComponent->SetStaticMesh(BoxCubeMesh.Object);
-		BoxStaticMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	}
 }
 
 // Called when the game starts or when spawned
